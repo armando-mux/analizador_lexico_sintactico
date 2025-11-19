@@ -1,0 +1,217 @@
+package compiler.syntax;
+
+// Declaracion de importaciones 
+//(No modificar las proporcionadas. Se pueden agregar mas)
+
+import java_cup.runtime.Symbol;
+import java.util.*;
+
+import es.uned.lsi.compiler.lexical.*;
+import es.uned.lsi.compiler.code.*;
+import es.uned.lsi.compiler.intermediate.*;
+import es.uned.lsi.compiler.semantic.*;
+import es.uned.lsi.compiler.semantic.symbol.*;
+import es.uned.lsi.compiler.semantic.type.*;
+import es.uned.lsi.compiler.syntax.*;
+
+import compiler.CompilerContext;
+import compiler.lexical.*;
+import compiler.syntax.nonTerminal.*;
+
+import compiler.semantic.symbol.*;
+import compiler.semantic.type.*;
+import compiler.intermediate.*;
+import compiler.code.*;
+
+// Declaracion del codigo de usuario
+
+action code {:
+	
+	SyntaxErrorManager   syntaxErrorManager   = CompilerContext.getSyntaxErrorManager();
+	SemanticErrorManager semanticErrorManager = CompilerContext.getSemanticErrorManager ();
+	ScopeManagerIF       scopeManager         = CompilerContext.getScopeManager ();
+	FinalCodeFactoryIF   finalCodeFactory     = CompilerContext.getFinalCodeFactory ();
+
+:}	
+
+parser code {:
+	SyntaxErrorManager syntaxErrorManager = CompilerContext.getSyntaxErrorManager();
+	
+	public void syntax_error(Symbol symbol)
+	{ 
+	    Token token = (Token) symbol.value;
+	    syntaxErrorManager.syntaxError ("Error sintactico", token);	    
+	}
+		
+	public void unrecovered_syntax_error(java_cup.runtime.Symbol symbol)
+	{	
+	    Token token = (Token) symbol.value;
+	    syntaxErrorManager.syntaxFatalError ("Error fatal", token);
+	}
+:}
+
+// Declaracion de terminales (Ejemplo)
+
+terminal Token MAIN;
+terminal Token LLAVEA;
+terminal Token LLAVEC;
+terminal Token ALMO;
+terminal Token NOT;
+terminal Token AND;
+terminal Token PARA;
+terminal Token PARC;
+terminal Token MULT;
+terminal Token INCREM;
+terminal Token SUMA;
+terminal Token ASIGNSUMA;
+terminal Token COMA;
+terminal Token DOSPUNTOS;
+terminal Token PUNTOCOMA;
+terminal Token MENOR;
+terminal Token IGUAL;
+terminal Token ASIGN;
+terminal Token CORCHA;
+terminal Token CORCHC;
+terminal Token SWITCH;
+terminal Token CASE;
+terminal Token CONST;
+terminal Token BREAK;
+terminal Token RETURN;
+terminal Token INT;
+terminal Token PRINT;
+terminal Token PRINTINT;
+terminal Token WHILE;
+terminal Token DEFAULT;
+terminal Token IF;
+terminal Token ELSE;
+terminal Token TYPE;
+terminal Token VOID;
+terminal Token IDEN;
+terminal Token NUME;
+terminal Token CADENA;
+
+
+// ...
+
+
+// Declaracion de no terminales
+// no modificar los propuestos
+
+
+non terminal  			program;
+non terminal Axiom		axiom;
+non terminal 			constantes;
+non terminal			constante;
+non terminal			epsilon;
+non terminal			declarafunctipos;
+non terminal			declaraciones;
+non terminal			declaracionenteros;
+non terminal			valorentero;
+non terminal			expresion;
+non terminal			aritmetica;
+non terminal			operadoraritmetico;
+non terminal			valor;		
+non terminal			creatipo;
+non terminal			funcion;
+non terminal			parametros;
+non terminal			parametro;
+non terminal			cuerpofuncion;
+non terminal			definicionlocales;
+non terminal			bloquesi;
+non terminal			bloquemientras;
+non terminal			bloquealternativas;
+non terminal			sentencia;
+non terminal			casos;
+non terminal			param;
+non terminal			params;
+non terminal			cadenas;
+non terminal			funcionvalor;
+non terminal			funcionfinal;
+non terminal			bloqueelse;
+non terminal			bloquedefecto;
+
+// ...
+
+
+// Declaracion de relaciones de precedencia
+
+precedence left AND;
+precedence left IGUAL;
+precedence left MENOR;
+precedence left SUMA;
+precedence left MULT;
+precedence left INCREM, NOT;
+precedence left CORCHA;
+precedence left PARA;
+// ...
+
+// Declaraci�n de reglas de produccion
+
+
+start with program;
+
+program ::= 
+  {: 
+        syntaxErrorManager.syntaxInfo ("Starting parsing..."); 
+   :}
+  axiom:ax
+  {:   		
+  		
+  		syntaxErrorManager.syntaxInfo ("Parsing process ended.");
+   :};
+
+
+axiom ::= constantes declarafunctipos;
+
+epsilon ::=;
+
+// declaracion constantes simbólicas
+constantes ::= constante constantes | epsilon;
+constante ::= ALMO CONST IDEN NUME PUNTOCOMA;
+
+//declaraciones, funciones y definiciones de tipos
+declarafunctipos ::= declaraciones declarafunctipos | creatipo declarafunctipos | funcion declarafunctipos | IDEN IDEN PUNTOCOMA declarafunctipos | funcionfinal;
+
+funcionfinal ::= VOID MAIN PARA PARC LLAVEA definicionlocales sentencia RETURN PUNTOCOMA LLAVEC;
+
+	//declaraciones
+
+declaraciones ::= INT IDEN valorentero declaracionenteros PUNTOCOMA;
+valorentero ::= ASIGN NUME | epsilon | ASIGN IDEN | ASIGN IDEN CORCHA aritmetica CORCHC;
+declaracionenteros ::= COMA IDEN valorentero declaracionenteros | epsilon;
+
+
+//creacion tipos
+creatipo ::= TYPE INT IDEN CORCHA valor CORCHC PUNTOCOMA;
+
+//funciones
+funcion ::= INT funcionvalor | IDEN funcionvalor | VOID funcionvalor;
+funcionvalor ::= IDEN PARA parametros PARC LLAVEA cuerpofuncion LLAVEC;
+parametros ::= INT IDEN parametro | IDEN IDEN parametro | epsilon;
+parametro ::= COMA INT IDEN parametro | COMA IDEN IDEN parametro | epsilon; 
+cuerpofuncion ::= definicionlocales sentencia RETURN expresion PUNTOCOMA;
+definicionlocales ::= declaraciones definicionlocales | creatipo definicionlocales | epsilon;
+
+//valores
+valor ::= IDEN | NUME | IDEN CORCHA aritmetica CORCHC | IDEN PARA param PARC;
+param ::= valor params | epsilon;
+params ::= COMA param | epsilon;
+
+
+// expresiones
+expresion ::= aritmetica | epsilon;
+aritmetica ::= valor operadoraritmetico | PARA aritmetica PARC operadoraritmetico | NOT aritmetica;
+operadoraritmetico ::= SUMA aritmetica | MULT aritmetica | AND aritmetica | MENOR aritmetica | IGUAL aritmetica | INCREM | epsilon;
+
+
+
+// sentencias
+sentencia ::= LLAVEA sentencia LLAVEC sentencia | PRINT PARA cadenas PARC PUNTOCOMA sentencia | PRINTINT PARA aritmetica PARC PUNTOCOMA sentencia | IDEN CORCHA expresion CORCHC ASIGN expresion PUNTOCOMA sentencia |IDEN ASIGN aritmetica PUNTOCOMA sentencia | IDEN ASIGNSUMA aritmetica PUNTOCOMA sentencia | IDEN INCREM PUNTOCOMA sentencia | bloquesi | bloqueelse | bloquemientras | bloquealternativas sentencia | epsilon;
+cadenas ::= CADENA cadenas | epsilon;
+bloquesi ::= IF PARA aritmetica PARC sentencia;
+bloqueelse ::= ELSE sentencia;
+bloquealternativas ::= SWITCH PARA aritmetica PARC LLAVEA casos bloquedefecto LLAVEC;
+bloquedefecto ::= DEFAULT DOSPUNTOS sentencia BREAK PUNTOCOMA | epsilon;
+casos ::= CASE aritmetica DOSPUNTOS sentencia BREAK PUNTOCOMA casos | epsilon;
+bloquemientras ::= WHILE PARA aritmetica PARC sentencia;
+

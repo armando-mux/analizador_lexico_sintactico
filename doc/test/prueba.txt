@@ -1,0 +1,37 @@
+#constante UNO = 1;
+#constante DOS = 2;
+#constante MIERCOLES = 3;
+
+entero k;
+entero a = 5;
+entero b = 2, c = 3, d = 4;
+entero e, f, g;
+tipo entero vector [MIERCOLES];
+tipo entero vector2 [5];
+
+entero prueba () {
+	entero a = 7;
+	entero b = 5, c = 6; d = 7;
+	a = (b*7)+85;
+	mientras (a<5){
+ 		a += 1; 
+ 		escribeEnt(a); 
+	}
+	devuelve;
+}
+
+desaparecer delatierra (entero salmon, atun popo) {
+
+alternativas (dia) { 
+ caso 1: escribe(" lunes "); corte;
+ caso 2: {
+ escribe("es ");
+ escribe("martes");
+ } corte;
+ pordefecto : escribe ("no es lunes ni martes"); corte;
+ }
+ devuelve;}
+ 
+ vacio principal () {
+ devuelve;
+ }

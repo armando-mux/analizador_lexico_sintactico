@@ -1,0 +1,42 @@
+#constante VERDADERO 1;
+#constante FALSO 0;
+#constante TAM 7;
+
+tipo entero vector [TAM];
+
+/*/* comentario /* anidado */*/*/
+entero suma;
+
+entero funSuma (entero x, entero y) {
+ entero i;
+ entero suma;
+ suma = x + y;
+ escribeEnt (v[0]); /* Escribe 1 */
+ escribeEnt (v[1+1*9]); /* Escribe 3 */
+ escribeEnt (v[v[1]]); /* Escribe 3 */
+v [0] = 1; v [1] = 2; v[2] = 3;
+datos = pideDatos(5);
+a = 0;
+a +=2;
+b = v[a++];
+b = v[a]; 
+b = v[a]++;
+ devuelve suma;
+}
+
+vacio escribeEntero (entero x) {
+escribeEnt(x);
+ devuelve;
+}
+
+entero mayorDiez; 
+
+vacio principal () {
+ entero a, b; 
+ entero i;
+ suma = funSuma (a, b); 
+ mayorDiez = ! (suma < 10);
+ si (mayorDiez == VERDADERO) { escribe ("mayor"); }
+ sino {escribe ("menor");}
+ devuelve;
+}
